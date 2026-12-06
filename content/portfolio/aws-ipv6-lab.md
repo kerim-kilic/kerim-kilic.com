@@ -3,7 +3,7 @@ title: "IPv6 lab: from dual-stack to IPv6-only on AWS"
 description: "A small, short-lived lab that adds IPv6 to a VPC one piece at a time, dual-stack and IPv6-only, and measures what each change does to the traffic, including which AWS traffic still goes through the NAT gateway."
 stack: ["Amazon VPC", "NAT gateway", "DNS64 and NAT64", "VPC endpoints", "Terraform", "Bash", "Python", "GitHub Actions"]
 weight: 3
-date: 2026-12-05
+date: 2026-12-06
 draft: false
 ---
 

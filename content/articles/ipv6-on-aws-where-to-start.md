@@ -1,10 +1,10 @@
 ---
 title: "Coming from IPv4: where to start with IPv6 on AWS"
-date: 2026-12-05
+date: 2026-12-06
 description: "A practical first step for teams that only run IPv4: add IPv6 next to it, then go IPv6-only for new workloads. A lab shows what changes, what breaks, and why the S3 gateway endpoint that keeps S3 and ECR traffic off the NAT gateway stops working in an IPv6-only subnet."
 tags: ["aws", "ipv6", "networking", "vpc", "ecr"]
 image: "og/ipv6-on-aws-where-to-start.png"
-draft: true
+draft: false
 ---
 
 I built a subnet with no IPv4 range at all, gave it an S3 gateway endpoint and ECR's interface endpoints, and pulled a 42 MB image from ECR. The NAT gateway's byte counter went up by 42 MB, at $0.045 per GB, as if the endpoints weren't there. Nothing failed. The traffic just kept going the old way. In a dual-stack subnet with an ordinary S3 gateway endpoint, the same pull left the NAT gateway alone.
