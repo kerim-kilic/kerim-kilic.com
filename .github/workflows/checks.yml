@@ -1,7 +1,8 @@
 name: Checks
 
-# Static checks for the Terraform, the workflows and the scripts, run by the reusable workflows in kerim-kilic/ci-workflows
-# (the same checks every lab repository uses). No cloud credentials: nothing is planned or applied.
+# Static checks for the Terraform, the workflows and the scripts, and a secrets scan of the history, run by the reusable
+# workflows in kerim-kilic/ci-workflows (the same checks every lab repository uses). No cloud credentials: nothing is
+# planned or applied.
 # On every push to any branch, with no path filter, so every check reports on every pull request and can be required on
 # main: a pull request's head commit has always been pushed first, so the push run reports on it, and GitHub matches
 # required checks by commit. A pull_request trigger as well would only run everything twice.
@@ -18,12 +19,15 @@ concurrency:
 
 jobs:
   terraform:
-    uses: kerim-kilic/ci-workflows/.github/workflows/terraform.yml@490fd709c6184052857dc44ed4b8d7b6171ee0a9 # v1.1.0
+    uses: kerim-kilic/ci-workflows/.github/workflows/terraform.yml@d94e44df076d1fb1b2bce5faf6972a41c6a2c872 # v1.3.0
     with:
       validate-directories: '["envs/shared", "envs/dev", "envs/prod"]'
       tflint-recursive: true
 
   repo:
-    uses: kerim-kilic/ci-workflows/.github/workflows/repo-checks.yml@490fd709c6184052857dc44ed4b8d7b6171ee0a9 # v1.1.0
+    uses: kerim-kilic/ci-workflows/.github/workflows/repo-checks.yml@d94e44df076d1fb1b2bce5faf6972a41c6a2c872 # v1.3.0
     with:
       shellcheck-paths: tools/*.sh
+
+  secrets:
+    uses: kerim-kilic/ci-workflows/.github/workflows/secrets.yml@d94e44df076d1fb1b2bce5faf6972a41c6a2c872 # v1.3.0

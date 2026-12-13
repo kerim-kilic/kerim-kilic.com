@@ -213,17 +213,19 @@ Google, or ask for a one-time code sent to that address. To revoke someone, remo
   It calls the reusable workflows in [kerim-kilic/ci-workflows](https://github.com/kerim-kilic/ci-workflows), pinned
   to a release: `terraform fmt` and `validate` for shared, dev and prod, TFLint (config in `terraform/.tflint.hcl`),
   Trivy's config scan of `terraform/`, actionlint and zizmor for the workflows (zizmor's policy in
-  `.github/zizmor.yml`), and ShellCheck for `tools/*.sh`. A pull request's checks come from the push run on its head
-  commit. Accepted findings are suppressed inline with a reason. To run them locally (tool versions as in that
-  release's `tools/` folder):
+  `.github/zizmor.yml`), ShellCheck for `tools/*.sh`, and gitleaks on the whole git history for secrets. A pull
+  request's checks come from the push run on its head commit. Accepted findings are suppressed inline with a reason. To
+  run them locally (tool versions as in that release's `tools/` folder):
 
   ```bash
   tflint --chdir=terraform --init --config="$PWD/terraform/.tflint.hcl"
   tflint --chdir=terraform --recursive --config="$PWD/terraform/.tflint.hcl"
   docker run --rm -v "$PWD:/repo:ro" -w /repo aquasec/trivy:0.76.2 config terraform/   # scans local tfvars too
   docker run --rm -v "$PWD:/repo:ro" -w /repo rhysd/actionlint:1.7.12
-  docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.32.0 --offline .
+  docker run --rm -v "$PWD:/repo:ro" -w /repo ghcr.io/zizmorcore/zizmor:1.33.1 --offline .
   shellcheck tools/*.sh
+  docker run --rm -v "$PWD:/repo:ro" -w /repo -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory \
+    -e GIT_CONFIG_VALUE_0=/repo zricethezav/gitleaks:v8.30.1 git --redact .   # history only, like CI
   ```
 - Only the OIDC provider is shared between environments, and it lives in `envs/shared` so destroying dev can't break prod.
 - The dev apply changes Cloudflare Access and the two rulesets in your zone, none of which prod needs. Prod only

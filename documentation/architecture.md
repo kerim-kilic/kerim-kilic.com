@@ -113,7 +113,8 @@ GitHub OIDC, sync to S3 with different `Cache-Control` values per file class, an
   is pinned to a commit SHA, which zizmor enforces.
 - **Static checks on every push** (`checks.yml`, which calls the reusable workflows in
   [kerim-kilic/ci-workflows](https://github.com/kerim-kilic/ci-workflows), pinned to a release's commit SHA):
-  `terraform fmt` and `validate`, TFLint, Trivy's config scan, actionlint, zizmor and ShellCheck. Trivy's
+  `terraform fmt` and `validate`, TFLint, Trivy's config scan, actionlint, zizmor, ShellCheck and a gitleaks scan of the
+  git history for secrets. Trivy's
   accepted findings are suppressed in the Terraform with the reason next to them: no access logging (the privacy page
   promises none), no WAF (nothing dynamic to protect), no bucket versioning (git is the history), and SSE-S3 rather than
   a customer-managed KMS key (the content is public).
