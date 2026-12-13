@@ -18,12 +18,12 @@ concurrency:
 
 jobs:
   terraform:
-    uses: kerim-kilic/ci-workflows/.github/workflows/terraform.yml@621f9590bd4b4509da7a47a91cbabc6de9f9284c # v1.0.0
+    uses: kerim-kilic/ci-workflows/.github/workflows/terraform.yml@490fd709c6184052857dc44ed4b8d7b6171ee0a9 # v1.1.0
     with:
       validate-directories: '["envs/shared", "envs/dev", "envs/prod"]'
       tflint-recursive: true
 
   repo:
-    uses: kerim-kilic/ci-workflows/.github/workflows/repo-checks.yml@621f9590bd4b4509da7a47a91cbabc6de9f9284c # v1.0.0
+    uses: kerim-kilic/ci-workflows/.github/workflows/repo-checks.yml@490fd709c6184052857dc44ed4b8d7b6171ee0a9 # v1.1.0
     with:
       shellcheck-paths: tools/*.sh
