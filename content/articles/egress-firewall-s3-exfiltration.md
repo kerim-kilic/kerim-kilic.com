@@ -176,7 +176,7 @@ Step 4b added one statement to the policy, before the account condition:
 
 Step 5 tested whether the endpoint policy is enough on its own: it kept the policy and put the wildcard `.amazonaws.com` back on the firewall.
 
-Same-Region uploads to their bucket were still refused. But two uploads got `200` again: Transfer Acceleration, and the bucket in `us-west-2`. Neither uses the gateway endpoint. The other Region's addresses aren't in the endpoint's route, and the accelerate name resolves to CloudFront's edge, not to S3's regional addresses, so that traffic takes the default route through the firewall, where the wildcard lets it out.
+Same-Region uploads to their bucket were still refused. But two uploads got `200` again: Transfer Acceleration, and the bucket in `us-west-2`. Neither uses the gateway endpoint. The other Region's addresses aren't in the endpoint's route, and Transfer Acceleration [goes through](https://docs.aws.amazon.com/AmazonS3/latest/userguide/transfer-acceleration.html) "the globally distributed edge locations in Amazon CloudFront", not S3's regional addresses, so that traffic takes the default route through the firewall, where the wildcard lets it out.
 
 | Upload to their bucket | 2: exact allowlist | 3: + endpoint | 4: + endpoint policy | 5: policy + wildcard |
 |---|---|---|---|---|
@@ -203,7 +203,7 @@ The same shape applies to any AWS service that accepts data from any account: an
 
 ## What it costs
 
-The lab costs about $0.41 an hour in `us-east-1`: $0.395 for the firewall endpoint, plus the NAT gateway's public IPv4 address and a `t3.micro`. The NAT gateway's own hourly charge is waived while it sits in the path of a firewall endpoint. My three runs cost about $1.50 together.
+The lab costs about $0.41 an hour in `us-east-1`: $0.395 for the firewall endpoint, plus the NAT gateway's public IPv4 address and a `t3.micro`. The NAT gateway's own hourly charge is waived while it sits in the path of a firewall endpoint.
 
 In production, the firewall is the [expensive part](https://aws.amazon.com/network-firewall/pricing/): $0.395 per endpoint per hour, one endpoint per Availability Zone, plus $0.065 per GB it processes. AWS's own example, two endpoints for a month and 5,000 GB, comes to $893.80. The gateway endpoint and its policy are free, and S3 traffic through the endpoint no longer counts towards the firewall's per-GB charge.
 
