@@ -56,7 +56,10 @@ done
 
 code=$(status "$url/this-page-does-not-exist/")
 expect "a missing page returns a real 404 (got $code)" '[[ "$code" == 404 ]]'
-expect "the 404 page is the site's own" 'body "$url/this-page-does-not-exist/" | grep -qi "page not found"'
+notfound=$(body "$url/this-page-does-not-exist/")
+# Not `body | grep -q`: grep -q exits on the first match, curl then fails writing the rest (exit 23) and pipefail
+# turns that into an intermittent FAIL.
+expect "the 404 page is the site's own" 'grep -qi "page not found" <<<"$notfound"'
 
 echo; echo "security.txt (RFC 9116)"
 sectxt_url="$url/.well-known/security.txt"
