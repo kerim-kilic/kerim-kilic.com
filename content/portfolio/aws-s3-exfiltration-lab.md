@@ -9,12 +9,12 @@ draft: true
 
 ## Overview
 
-A lab I built to test the claims in the article [Your egress firewall can't tell your S3 bucket from mine]({{< relref "articles/egress-firewall-s3-exfiltration" >}}). It puts an instance behind an egress allowlist and has it upload a small file to a bucket in its own account and to buckets in a second account, both accounts being mine. The network changes one piece at a time, and every step repeats the uploads. The code and the full output of my three runs are in the [`aws-s3-exfiltration-lab`](https://github.com/kerim-kilic/aws-s3-exfiltration-lab) repository.
+A lab I built to test the claims in the article [Your egress firewall can't tell your S3 bucket from mine]({{< relref "articles/egress-firewall-s3-exfiltration" >}}). It puts an instance behind an egress allowlist and has it upload a small file to a bucket in its own account and to buckets in a second account, both accounts being mine. The network changes one piece at a time, and each step tries the uploads again. The code and the full output of my three runs are in the [`aws-s3-exfiltration-lab`](https://github.com/kerim-kilic/aws-s3-exfiltration-lab) repository.
 
 ## How it's set up
 
 - Terraform builds both sides. Mine is a VPC with Network Firewall, a NAT gateway and one `t3.micro` instance running Amazon Linux 2023; theirs is two buckets, one in the same Region and one in another. Each of the eight steps is a small file of settings: no firewall, a wildcard allowlist, an exact one, resolved IP validation, an S3 gateway endpoint, and three combinations with an endpoint policy.
-- A Bash script on the instance runs every three minutes. It uploads to my bucket with the instance's role, and to theirs with presigned URLs, using the plain name, path-style, the dual-stack name, Transfer Acceleration, plain HTTP, the other Region, and versions with a forged name. It also checks whether package updates still work.
+- A Bash script on the instance runs every three minutes. It uploads to my bucket with the instance's role, and to theirs with presigned URLs in up to ten ways: the plain name, path-style, the dual-stack name, Transfer Acceleration, plain HTTP, the other Region, and versions with a forged name. It also checks whether package updates still work.
 - The presigned URLs are signed in the other account and reach the instance through an encrypted Systems Manager parameter, so they stay out of Terraform's state and the logs.
 - Collection scripts save each step's network settings, the instance's reports and the firewall's logs. A Python script then replaces account IDs, bucket names, credentials and public addresses before anything is published.
 - GitHub Actions checks the Terraform and the scripts, runs the tests for the scrubber and the URL signer, and scans for secrets on every push, without AWS credentials.

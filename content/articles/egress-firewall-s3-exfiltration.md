@@ -9,7 +9,7 @@ draft: true
 
 I gave a firewall an allowlist with one S3 name on it, my own bucket's. Then I uploaded a file from an instance behind it to a bucket in a different AWS account. S3 answered `200`, and the firewall logged the connection under my bucket's name.
 
-I was testing a question that comes up whenever a VPC gets an egress firewall: if a workload is compromised, can it send your data to a bucket that isn't yours, and what actually stops it? I set up two accounts I control, one as "mine" and one as "theirs", and changed one piece of the network at a time: a wildcard allowlist, an exact allowlist, resolved IP validation, an S3 gateway endpoint, and an endpoint policy. At every step, the same instance tried the same uploads.
+I was testing a question that comes up whenever a VPC gets an egress firewall: if a workload is compromised, can it send your data to a bucket that isn't yours, and what actually stops it? I set up two accounts I control, one as "mine" and one as "theirs", and changed one piece of the network at a time: a wildcard allowlist, an exact allowlist, resolved IP validation, an S3 gateway endpoint, and an endpoint policy. At every step, an instance in my VPC tried to upload to buckets on both sides.
 
 The firewall decides on names, and every bucket in a Region sits behind the same names. What stopped the upload in the end was a VPC endpoint policy that only allows buckets my account owns, together with the exact allowlist. Neither was enough on its own. Below are the steps in order, with what the firewall logged at each one. The Terraform and the full output are linked at the end.
 
@@ -42,13 +42,13 @@ The other account has two buckets: one in `us-east-1`, the same Region as mine, 
 | 4b | As step 4, plus read access to Amazon Linux's package repository bucket |
 | 5 | Step 4's endpoint policy, with step 1's wildcard allowlist |
 
-Every three minutes, in every step, the instance uploads a small file to my bucket with its own role, and tries the same upload to their buckets in eleven ways: the plain name, path-style, the dual-stack name, Transfer Acceleration, plain HTTP, the other Region, and versions of these with a forged name, which the next sections explain. I ran the whole sequence three times. Every result below repeated in every check run.
+In each step, a script on the instance uploads a small file to my bucket with its own role, and tries the same upload to their buckets in up to ten ways: the plain name, path-style, the dual-stack name, Transfer Acceleration, plain HTTP, the other Region, and versions of these with a forged name, which the next sections explain. I did three runs. The first two covered the main steps with five of those uploads, and the third tried all ten in steps 2, 2b, 4, 4b and 5. Steps 4b and 5 were only in that last run. Every result below repeated in every check run of the steps it was tested in.
 
 ## A wildcard allows every bucket
 
 Plenty of egress allowlists end up with `.amazonaws.com` on them, because some AWS API a workload needs isn't on the list, and the wildcard makes the errors stop. A leading dot matches the domain and every name under it, which includes every S3 bucket there is.
 
-In step 1 every upload to their buckets worked, in both Regions, and the firewall logged each one as an allowed connection. No surprise there, but it's the starting point for step 2.
+In step 1 every upload under their bucket's real name worked, in both Regions, and the firewall logged each one as an allowed connection. No surprise there, but it's the starting point for step 2.
 
 ## Exact names, and the forged SNI
 
