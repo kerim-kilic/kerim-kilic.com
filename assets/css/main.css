@@ -232,13 +232,21 @@ pre code { background: none; padding: 0; }
 .contact-links small { color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .contact-links a { transition: none; } .contact-links a:hover { transform: none; } }
 
-/* Credentials strip */
-.credentials { display: grid; grid-template-columns: repeat(3, 1fr); margin: 1.5rem 0 0; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+/* Credentials strip: certifications across the full width, the other facts side by side below */
+.credentials { display: grid; grid-template-columns: repeat(2, 1fr); margin: 1.5rem 0 0; padding: 0; overflow: hidden; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
 .credentials > div { padding: 1rem 1.25rem; }
 .credentials > div + div { border-left: 1px solid var(--border); }
 .credentials dt { color: var(--muted); }
 .credentials dd { margin: 0.2rem 0 0; font-size: 1rem; font-weight: 600; line-height: 1.35; }
+.credentials > .certifications { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 0.6rem 2.5rem; border-bottom: 1px solid var(--border); }
+.credentials > .certifications + div { border-left: 0; }
+.certifications dt { flex: 0 0 100%; }
+.certifications dd { flex: 1 1 15rem; margin: 0; }
+.certifications a { display: flex; align-items: center; gap: 0.9rem; }
+/* AWS wants its badges on a white or very light background: the tile only shows in dark mode, the light surface is white too */
+.certifications img { flex: none; width: 72px; height: 72px; background: #fff; border-radius: var(--radius); }
 @media (max-width: 40rem) {
   .credentials { grid-template-columns: 1fr; }
   .credentials > div + div { border-left: 0; border-top: 1px solid var(--border); }
+  .credentials > .certifications + div { border-top: 0; }
 }
