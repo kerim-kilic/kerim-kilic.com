@@ -33,6 +33,12 @@ logos are not altered and that use does not imply endorsement. The icons remain 
 licence in this repository. AWS, Amazon S3, Amazon CloudFront and AWS Identity and Access Management are trademarks
 of Amazon.com, Inc. or its affiliates. This site is not affiliated with or endorsed by AWS.
 
+## AWS Certification badges
+
+The badge images `assets/images/aws-*.png` are the site owner's own AWS Certification digital badges, issued through
+[Credly](https://www.credly.com/), unmodified and scaled only. Each one links to its public Credly page. They remain the
+property of Amazon Web Services, Inc. and are not covered by any licence in this repository: please don't reuse them.
+
 ## Build and infrastructure tools (not redistributed)
 
 [Hugo](https://gohugo.io/) (Apache-2.0), Terraform and its providers, and the GitHub Actions used by the workflow are
